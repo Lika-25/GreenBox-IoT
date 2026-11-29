@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from datetime import datetime
 import pymongo
 from .forms import AnalyticsFilterForm, AnalyticsReportForm
+from .access_analytics import get_access_dashboard_data
 
 client = pymongo.MongoClient('localhost', 27017)
 db = client['GreenBox_Analytics_DB'] 
@@ -55,3 +56,8 @@ def analytics_dashboard(request):
         'report_form': report_form,
     }
     return render(request, 'analytics/analytics_dashboard.html', context)
+
+
+def access_statistics_dashboard(request):
+    data = get_access_dashboard_data()
+    return render(request, "analytics/access_dashboard.html", data)

@@ -10,17 +10,18 @@
 <body class="bg-light">
     <div class="container mt-5">
         <!-- Верхня панель: зліва заголовок, справа вкладки модулів, а під ними довга кнопка "Вказати параметри" -->
-        <div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start mb-4 gap-3">
             <h1 class="text-success mb-0 fw-bold">Панель інформації про фітобокс 🌱</h1>
             
-            <!-- Права колонка: вкладки і довга кнопка під ними -->
-            <div class="d-flex flex-column align-items-end gap-2" style="min-width: 240px;">
-                <div class="d-flex flex-wrap gap-2 w-100 justify-content-end">
-                    <a href="/sensors/" class="btn btn-outline-success btn-sm">Датчики 🌡️</a>
-                    <a href="/security/" class="btn btn-outline-success btn-sm">Безпека 🛡️</a>
-                    <a href="/analytics/" class="btn btn-outline-success btn-sm">Аналітика 📊</a>
+            <!-- Права колонка: вкладки в один рядок і довга кнопка під ними -->
+            <div class="d-flex flex-column align-items-lg-end gap-2 flex-shrink-0">
+                <div class="d-flex flex-wrap flex-sm-nowrap gap-2 justify-content-lg-end">
+                    <a href="/sensors/" class="btn btn-outline-success btn-sm px-2 text-nowrap">Датчики 🌡️</a>
+                    <a href="/security/" class="btn btn-outline-success btn-sm px-2 text-nowrap">Безпека 🛡️</a>
+                    <a href="/analytics/" class="btn btn-outline-success btn-sm px-2 text-nowrap">Аналітика 📊</a>
+                    <a href="/analytics/access/" class="btn btn-outline-success btn-sm px-2 text-nowrap">Статистика доступу 🔐</a>
                 </div>
-                <!-- Додано клас w-100, щоб кнопка стала довгою -->
+                <!-- Довга кнопка під вкладками -->
                 <a href="{% url 'add_info' %}" class="btn btn-success btn-sm px-3 py-1 w-100 text-center">Вказати параметри фітобоксу ⚙</a>
             </div>
         </div>

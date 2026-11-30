@@ -102,6 +102,8 @@
 *   **Ірина (БД методів аналізу):** 👉 [http://localhost:9000/analytics/](http://localhost:9000/analytics/)
 *   **Роман (БД кіберпогроз):** 👉 [http://localhost:9000/security/](http://localhost:9000/security/)
 
+*(Примітка: при запуску через `python manage.py runserver` використовується порт `8000`, наприклад: `http://127.0.0.1:8000/users/`, `/sensors/`, `/analytics/`, `/security/`).*
+
 ### ⚙️ Керівництво програміста (Як запустити на прикладі БД користувачів):
 
 1. Переконайтеся, що MongoDB запущена
@@ -123,3 +125,50 @@
 *   **Лабораторна робота 2 (Ірина):** [Посилання на відео](https://youtu.be/zhcvyaFTW5Q)
 *   **Лабораторна робота 2 (Роман):** [Посилання на відео](https://youtu.be/cZPLCfZDYmk)
 
+## 📊 Лабораторна робота 3: Технології зв'язку в IoT системах (MQTT)
+
+У ході виконання лабораторної роботи №3 реалізовано обмін даними між підсистемами за протоколом **MQTT** (шаблон *Publisher — Subscriber*) через брокер **Eclipse Mosquitto** (`127.0.0.1:1883`).
+
+- **Брокер MQTT:** `127.0.0.1:1883` (`Mosquitto`)
+- **Основний топік телеметрії:** `greenbox/sensors/data`
+- **Топік сповіщень безпеки:** `greenbox/security/alerts`
+
+### 👥 Розподіл завдань у команді Л3:
+- **Ірина (`analytics3`):** формат JSON телеметрії, обробник повідомлень `analytics/mqtt_listener.py` (збереження звітів у MongoDB) та генератор сценаріїв `analytics/simulate_sensors.py` (`good`, `warning`, `danger`).
+- **Микола (`lab3_sensors`):** видавець показників датчиків `sensors/mqtt_publisher.py` у топік `greenbox/sensors/data`.
+- **Роман (`security3`):** симулятор атак `security/attack_generator.py` (`spoofing`, `auth_fail`, `dos`).
+- **Анжеліка (`lab_3`):** інтеграція модулів у гілку `lab_3`, модуль виявлення атак та аномалій `security/attack_monitor.py` (перевірка меж показників, токенів, анти-флуд, публікація алертів та запис загроз у MongoDB `cyber_threats`).
+
+### ⚙️ Керівництво програміста (Як запустити та перевірити ЛР №3):
+
+1. Переконайтеся, що запущені **MongoDB** та брокер **Mosquitto**:
+   ```bash
+   sudo service mongod start
+   sudo service mosquitto start
+(Або запустіть брокер у консолі: `mosquitto -v`)
+
+2. Переконайтеся, що встановлені залежності `paho-mqtt` та `pymongo` (`pip install paho-mqtt pymongo` або через пакетний менеджер ОС).
+3. Запустіть слухач аналітики та моніторинг атак (в окремих терміналах з кореня проєкту):
+   ```bash
+   python3 analytics/mqtt_listener.py
+   python3 security/attack_monitor.py
+   ```
+4. Перевірте передачу нормальних сценаріїв телеметрії:
+   ```bash
+   python3 analytics/simulate_sensors.py good
+   python3 analytics/simulate_sensors.py warning
+   python3 analytics/simulate_sensors.py danger
+   ```
+   (Або запустіть видавець датчиків: `python3 sensors/mqtt_publisher.py`)
+
+5. Перевірте виявлення атак (`spoofing`, `auth_fail`, `dos`) за допомогою `security/attack_generator.py` та переконайтеся, що в консолі з'являються сповіщення про атаки, надсилаються алерти у `greenbox/security/alerts` і додаються записи у MongoDB (`cyber_threats`).
+   ```bash
+   python3 -c "from security.attack_generator import run_attack; print(run_attack('spoofing', 'Spoofing test'))"
+   python3 -c "from security.attack_generator import run_attack; print(run_attack('auth_fail', 'Auth fail test'))"
+   python3 -c "from security.attack_generator import run_attack; print(run_attack('dos', 'DoS test'))"
+   ```
+## 🎥 Відео-демонстрація
+*   **Лабораторна робота 3 (Анжеліка):** [Посилання на відео]
+*   **Лабораторна робота 3 (Микола):** [Посилання на відео]
+*   **Лабораторна робота 3 (Ірина):** [Посилання на відео]
+*   **Лабораторна робота 3 (Роман):** [Посилання на відео]

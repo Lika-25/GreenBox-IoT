@@ -102,6 +102,8 @@
 *   **Ірина (БД методів аналізу):** 👉 [http://localhost:9000/analytics/](http://localhost:9000/analytics/)
 *   **Роман (БД кіберпогроз):** 👉 [http://localhost:9000/security/](http://localhost:9000/security/)
 
+*(Примітка: при запуску через `python manage.py runserver` використовується порт `8000`, наприклад: `http://127.0.0.1:8000/users/`, `/sensors/`, `/analytics/`, `/security/`).*
+
 ### ⚙️ Керівництво програміста (Як запустити на прикладі БД користувачів):
 
 1. Переконайтеся, що MongoDB запущена

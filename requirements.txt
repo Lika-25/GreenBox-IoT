@@ -1,3 +1,4 @@
 Django
 pymongo
 uwsgi
+paho-mqtt

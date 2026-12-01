@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ML-аналіз датчиків — GreenBox</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container my-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="text-success fw-bold mb-1">🤖 ML-аналіз датчиків — дашборд</h1>
+                <small class="text-muted">Аналіз телеметрії (NumPy, Pandas) та виявлення аномалій датчиків (Scikit-learn)</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/sensors/" class="btn btn-outline-success btn-sm">Список датчиків</a>
+                <a href="/" class="btn btn-outline-secondary btn-sm">На головну</a>
+            </div>
+        </div>
+
+        <!-- Верхні картки метрик -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Усього вимірювань</div>
+                    <div class="fs-3 fw-bold text-dark">{{ total_readings }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Норма / Аномалія</div>
+                    <div class="fs-4 fw-bold">
+                        <span class="text-success">{{ normal_count }}</span> /
+                        <span class="text-danger">{{ anomaly_count }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Сер. / Макс. температура</div>
+                    <div class="fs-4 fw-bold text-primary">{{ avg_temp }}°C / {{ max_temp }}°C</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Точність моделі (Scikit-learn)</div>
+                    <div class="fs-3 fw-bold text-success">{{ model_accuracy }}%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Статистика по датчиках -->
+            <div class="col-md-5">
+                <div class="card shadow-sm border-0 p-3">
+                    <h5 class="mb-3">Статистика за датчиками</h5>
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Датчик</th>
+                                <th>Замірів</th>
+                                <th>Сер. T°C</th>
+                                <th>Аномалій</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in sensor_stats %}
+                            <tr>
+                                <td class="fw-semibold">{{ s.sensor_name }}</td>
+                                <td>{{ s.readings_count }}</td>
+                                <td>{{ s.avg_temp }}°C</td>
+                                <td>
+                                    {% if s.anomalies > 0 %}
+                                        <span class="badge bg-danger">{{ s.anomalies }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">0</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Останні вимірювання та прогноз ML -->
+            <div class="col-md-7">
+                <div class="card shadow-sm border-0 p-3">
+                    <h5 class="mb-3">Останні показання та ML-прогноз</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Час</th>
+                                    <th>Датчик</th>
+                                    <th>T°C</th>
+                                    <th>Вол.%</th>
+                                    <th>Ґрунт%</th>
+                                    <th>ML-прогноз</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in recent_readings %}
+                                <tr>
+                                    <td><small>{{ r.timestamp }}</small></td>
+                                    <td class="fw-semibold">{{ r.sensor_name }}</td>
+                                    <td>{{ r.temperature }}</td>
+                                    <td>{{ r.humidity }}</td>
+                                    <td>{{ r.soil_moisture }}</td>
+                                    <td>
+                                        {% if r.ml_prediction == 'Аномалія' %}
+                                            <span class="badge bg-danger">Аномалія</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Норма</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

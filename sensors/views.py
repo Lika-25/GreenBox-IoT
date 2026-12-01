@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from .models import Sensor
 from .forms import SensorForm
+from .sensor_analytics import get_sensor_ml_dashboard_data
 import pymongo
 
 def sensor_list(request):
@@ -22,3 +23,7 @@ def add_sensor(request):
         form = SensorForm()
     
     return render(request, 'sensors/add_sensor.html', {'form': form})
+
+def sensor_ml_dashboard(request):
+    data = get_sensor_ml_dashboard_data()
+    return render(request, 'sensors/ml_dashboard.html', data)

@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from .forecasting import generate_greenhouse_forecast
 from datetime import datetime
 import pymongo
 from .forms import AnalyticsFilterForm, AnalyticsReportForm
@@ -55,3 +56,19 @@ def analytics_dashboard(request):
         'report_form': report_form,
     }
     return render(request, 'analytics/analytics_dashboard.html', context)
+
+def forecast_dashboard(request):
+    horizon = int(request.GET.get("horizon", 24))
+    step = int(request.GET.get("step", 2))
+    forecast_data = generate_greenhouse_forecast(horizon_hours=horizon, step_hours=step)
+
+    return render(
+        request,
+        "analytics/forecast_dashboard.html",
+        {
+            "summary": forecast_data["summary"],
+            "rows": forecast_data["rows"],
+            "selected_horizon": horizon,
+            "selected_step": step,
+        },
+    )

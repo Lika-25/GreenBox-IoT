@@ -6,6 +6,7 @@ from .forms import MongoSecurityForm, CATEGORY_CHOICES, PROFILE_CHOICES
 from datetime import datetime
 from django.http import JsonResponse
 from .attack_generator import run_attack
+from .attack_ml import get_ml_bundle, classify_packet
 
 CATEGORY_MAP = dict(CATEGORY_CHOICES)
 PROFILE_MAP = dict(PROFILE_CHOICES)
@@ -73,3 +74,44 @@ def simulate_attack(request, threat_id):
     is_neutralized = threat.get("status") == "neutralized"
     result = run_attack(profile=profile, threat_name=threat.get("name", "Unknown"), is_neutralized=is_neutralized)
     return JsonResponse(result)
+
+def security_ml_dashboard(request):
+    bundle = get_ml_bundle()
+    prediction = None
+    form_values = {
+        "average_temperature": 23.5,
+        "average_humidity": 60.0,
+        "avg_soil_moisture": 45.0,
+        "avg_light_level": 1000.0,
+        "packet_rate": 1.0,
+        "has_valid_token": 1,
+    }
+
+    if request.method == "POST":
+        try:
+            form_values = {
+                "average_temperature": float(request.POST.get("average_temperature", 23.5)),
+                "average_humidity": float(request.POST.get("average_humidity", 60.0)),
+                "avg_soil_moisture": float(request.POST.get("avg_soil_moisture", 45.0)),
+                "avg_light_level": float(request.POST.get("avg_light_level", 1000.0)),
+                "packet_rate": float(request.POST.get("packet_rate", 1.0)),
+                "has_valid_token": int(request.POST.get("has_valid_token", 1)),
+            }
+            prediction = classify_packet(form_values)
+        except ValueError:
+            prediction = {"error": "Перевірте коректність введених числових значень."}
+
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse(prediction)
+
+    context = {
+        "accuracy": bundle["accuracy"],
+        "total_samples": bundle["total_samples"],
+        "train_samples": bundle["train_samples"],
+        "test_samples": bundle["test_samples"],
+        "importances": bundle["importances"],
+        "class_counts": bundle["class_counts"],
+        "form_values": form_values,
+        "prediction": prediction,
+    }
+    return render(request, "security/security_ml.html", context)

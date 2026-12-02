@@ -9,8 +9,11 @@
     <div class="container my-4">
         
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="text-success">🌱 Модуль аналітики фітобокса</h1>
-            <a href="/" class="btn btn-outline-secondary">На головну</a>
+            <h1 class="text-success mb-0">🌱 Модуль аналітики фітобокса</h1>
+            <div class="d-flex gap-2">
+                <a href="{% url 'analytics:forecast_dashboard' %}" class="btn btn-success">Прогнозування</a>
+                <a href="/" class="btn btn-outline-secondary">На головну</a>
+            </div>
         </div>
 
         <div class="row">
@@ -60,7 +63,6 @@
                                     <td>{{ report.avg_soil_moisture }} %</td>
                                     <td>{{ report.avg_light_level }} lx</td>
                                     <td>
-                                        
                                         {% if report.plant_health_status == 'good' %}
                                             <span class="badge bg-success">Здоровий</span>
                                         {% elif report.plant_health_status == 'warning' %}

@@ -2,3 +2,6 @@ Django
 pymongo
 uwsgi
 paho-mqtt
+numpy
+pandas
+scikit-learn

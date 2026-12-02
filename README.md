@@ -168,7 +168,7 @@
    python3 -c "from security.attack_generator import run_attack; print(run_attack('dos', 'DoS test'))"
    ```
 ## 🎥 Відео-демонстрація
-*   **Лабораторна робота 3 (Анжеліка):** [Посилання на відео]
+*   **Лабораторна робота 3 (Анжеліка):** [Посилання на відео](https://youtu.be/2409DY0-w68?si=lJx3WZ552LjKdVGN)
 *   **Лабораторна робота 3 (Микола):** [Посилання на відео](https://youtu.be/LwXNhwMqU6A)
 *   **Лабораторна робота 3 (Ірина):** [Посилання на відео](https://youtu.be/_q2aEYNROPo?si=5Wk_VQpTF-zaffX1)
 *   **Лабораторна робота 3 (Роман):** [Посилання на відео](https://youtu.be/2AjZC3UGor8)

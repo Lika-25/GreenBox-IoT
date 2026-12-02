@@ -59,8 +59,14 @@ def load_history_dataframe(limit: int = 200) -> pd.DataFrame:
         return pd.DataFrame(columns=["timestamp"] + METRICS)
 
     df = pd.DataFrame(docs)
+    if "created_at" not in df.columns:
+        df["created_at"] = datetime.now()
+    else:
+        df["created_at"] = df["created_at"].fillna(datetime.now())
+
     df["timestamp"] = pd.to_datetime(df["created_at"], errors="coerce")
-    df = df.dropna(subset=["timestamp"]).sort_values("timestamp").reset_index(drop=True)
+    df["timestamp"] = df["timestamp"].fillna(pd.Timestamp.now())
+    df = df.sort_values("timestamp").reset_index(drop=True)
 
     for col in METRICS:
         df[col] = pd.to_numeric(df.get(col), errors="coerce")

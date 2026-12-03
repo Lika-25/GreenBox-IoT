@@ -38,15 +38,59 @@
 > *Що сюди додати:* схему/опис генерації сертифікатів OpenSSL, налаштування TLS у Mosquitto та захисту MongoDB (приватні ключі `.key` до репозиторію не завантажуються).
 
 ### 3.1. Генерація CA, сертифікатів та ключів (OpenSSL)
-- Команди генерації кореневого центру сертифікації (`ca.crt`, `ca.key`), сертифіката брокера (`server.crt`, `server.key`) та клієнтських сертифікатів (`client.crt`, `client.key`).
-- Схема довіри PKI (хто підписує сертифікати та як клієнт і сервер перевіряють одне одного).
+Для забезпечення взаємної автентифікації вузлів та шифрування трафіку розгорнуто власну інфраструктуру відкритих ключів (PKI) за допомогою утиліти **OpenSSL**. Публічні сертифікати збережено в каталозі `mosquitto/certs/`, а приватні ключі (`*.key`) додано до `.gitignore` і не завантажуються в репозиторій.
+
+**Виконані команди генерації:**
+1. **Кореневий центр сертифікації (Root CA):**
+   ```bash
+   openssl genrsa -out mosquitto/certs/ca.key 2048
+   openssl req -x509 -new -nodes -key mosquitto/certs/ca.key -sha256 -days 365 -out mosquitto/certs/ca.crt -subj "/CN=GreenBox-Root-CA"
+   ```
+2. **Сертифікат MQTT-брокера (Server):**
+   ```bash
+   openssl genrsa -out mosquitto/certs/server.key 2048
+   openssl req -new -key mosquitto/certs/server.key -out mosquitto/certs/server.csr -subj "/CN=localhost"
+   openssl x509 -req -in mosquitto/certs/server.csr -CA mosquitto/certs/ca.crt -CAkey mosquitto/certs/ca.key -CAcreateserial -out mosquitto/certs/server.crt -days 365 -sha256
+   ```
+3. **Клієнтський сертифікат для пристроїв / сервісів (Client, mTLS):**
+   ```bash
+   openssl genrsa -out mosquitto/certs/client.key 2048
+   openssl req -new -key mosquitto/certs/client.key -out mosquitto/certs/client.csr -subj "/CN=greenbox-client"
+   openssl x509 -req -in mosquitto/certs/client.csr -CA mosquitto/certs/ca.crt -CAkey mosquitto/certs/ca.key -CAcreateserial -out mosquitto/certs/client.crt -days 365 -sha256
+   ```
+**Схема довіри PKI:**
+<p align="center">
+<img width="500" height="465" alt="image" src="https://github.com/user-attachments/assets/5296b8ef-bc45-4c0f-8b7a-6a5488aa9c75" />
+</p>
+
+* Кореневий сертифікат ca.crt виступає єдиним центром довіри, яким підписані як сертифікат брокера (server.crt), так і клієнтський сертифікат (client.crt).
+* Під час встановлення TLS-з'єднання клієнт перевіряє дійсність server.crt за допомогою ca.crt, а брокер у режимі взаємної автентифікації (mTLS) перевіряє клієнтський сертифікат client.crt перед дозволом на підключення.
 
 ### 3.2. Впровадження TLS для MQTT (порт `8883`)
-- Конфігурація Mosquitto (`listener 8883`, `cafile`, `certfile`, `keyfile`, `require_certificate true`).
-- Підключення клієнтів/скриптів через TLS (`tls_set(...)`).
+У конфігураційному файлі mosquitto/mosquitto.conf увімкнено захищений слухач на порту 8883 із обов'язковою перевіркою сертифікатів:
+   ```bash
+   listener 8883 127.0.0.1
+   cafile mosquitto/certs/ca.crt
+   certfile mosquitto/certs/server.crt
+   keyfile mosquitto/certs/server.key
+   require_certificate true
+   ```
+Підключення Python-клієнтів (paho-mqtt) до захищеного порту виконується через налаштування TLS (tls_set(...)):
+   ```bash
+    client.tls_set(
+      ca_certs="mosquitto/certs/ca.crt",
+      certfile="mosquitto/certs/client.crt",
+      keyfile="mosquitto/certs/client.key",
+  )
+  client.connect("127.0.0.1", 8883)
+   ```
 
 ### 3.3. Захист збережених даних (MongoDB)
-- Створення користувача з обмеженими правами для баз проєкту (`GreenBox_Users_DB`, `GreenBox_Analytics_DB` тощо) та увімкнення авторизації в MongoDB.
+Для захисту збережених даних на рівні локальної СУБД MongoDB виконано такі заходи:
+
+1. Принцип найменших привілеїв: у базі admin створено обліковий запис greenbox_app із правами readWrite виключно на робочі бази даних проєкту (GreenBox_Analytics_DB, GreenBox_Sensors_DB, GreenBox_Users_DB).
+2. Обов'язкова автентифікація: у конфігураційному файлі mongod.cfg активовано параметр security.authorization: enabled та перезапущено службу MongoDB, що повністю заблокувало анонімний доступ до БД.
+3. Захищене зберігання рядка підключення: параметр MONGO_URI (з логіном, паролем та authSource=admin) винесено в локальний файл .env (доданий до .gitignore) і зчитується застосунком через змінну середовища os.getenv("MONGO_URI").
 
 ---
 

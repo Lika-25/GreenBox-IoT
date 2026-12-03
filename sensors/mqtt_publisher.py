@@ -51,8 +51,7 @@ def generate_payload(active_sensors: list[str]) -> dict:
 
 
 def main():
-    #client = mqtt.Client() ВНИМАНИЕ замена и удалить листенер
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client = mqtt.Client()
     try:
         client.connect(MQTT_BROKER, MQTT_PORT, keepalive=60)
     except Exception as e:

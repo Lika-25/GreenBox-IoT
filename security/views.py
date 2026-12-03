@@ -7,12 +7,15 @@ from datetime import datetime
 from django.http import JsonResponse
 from .attack_generator import run_attack
 from .attack_ml import get_ml_bundle, classify_packet
+import os
+
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 
 CATEGORY_MAP = dict(CATEGORY_CHOICES)
 PROFILE_MAP = dict(PROFILE_CHOICES)
 
 def get_threats_collection():
-    client = MongoClient("mongodb://localhost:27017/")
+    client = MongoClient(MONGO_URI)
     return client["GreenBox_Users_DB"]["cyber_threats"]
 
 def security_list(request):

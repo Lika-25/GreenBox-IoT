@@ -1,7 +1,10 @@
 from pymongo import MongoClient
 from datetime import datetime
+import os
 
-client = MongoClient("mongodb://localhost:27017/")
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+
+client = MongoClient(MONGO_URI)
 db = client["GreenBox_Users_DB"]          # база даних проєкту
 threats_col = db["cyber_threats"]   # база кіберпогроз
 

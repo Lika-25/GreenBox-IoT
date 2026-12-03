@@ -1,4 +1,10 @@
 import json
+
+try:
+    from .integrity import verify_sensor_payload
+except ImportError:
+    from integrity import verify_sensor_payload
+    
 from datetime import datetime
 import paho.mqtt.client as mqtt
 import pymongo
@@ -51,6 +57,11 @@ def on_message(client, userdata, msg):
     try:
         raw_payload = msg.payload.decode("utf-8")
         data = json.loads(raw_payload)
+
+        is_valid, reason = verify_sensor_payload(data)
+        if not is_valid:
+            print(f"[REJECTED] Повідомлення відхилено: {reason}")
+            return
 
         temperature = float(data.get(FIELD_TEMP, 0))
         humidity = float(data.get(FIELD_HUMIDITY, 0))

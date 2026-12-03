@@ -45,3 +45,7 @@ __pycache__/
 
 secrets.json
 credentials.json
+
+# PKI / TLS private keys
+*.key
+mosquitto/certs/*.key

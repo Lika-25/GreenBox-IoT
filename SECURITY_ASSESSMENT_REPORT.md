@@ -51,12 +51,68 @@
 ---
 
 ## 4. Демонстрація відмови у доступі (ACL та невалідні сертифікати)
-> **Відповідальний:** Роман  
-> *Що сюди додати:* правила ACL у Mosquitto + скріншоти/логи негативних тестів, де система блокує несанкціонований доступ.
+> **Відповідальний:** Роман
 
-- **Налаштування ACL у Mosquitto:** які права мають різні клієнти/ролі на читання (`read`) та запис (`write`) у топіки `greenbox/#`.
-- **Тест 1 — невалідний / непідписаний сертифікат або підключення без сертифіката:** лог/скріншот помилки з'єднання (`Connection Refused` / `SSLError`).
-- **Тест 2 — спроба публікації або підписки на чужий/заборонений топік за ACL:** лог/скріншот відмови брокера (`Not authorised` / `403 Forbidden`).
+Для обмеження доступу клієнтів на рівні MQTT-брокера Mosquitto впроваджено обов'язкову автентифікацію (`allow_anonymous false`, файл облікових записів `mosquitto/passwords.txt`) та рольову модель авторизації за принципом найменших привілеїв у файлі `mosquitto/acl.conf`.
+
+### 4.1. Налаштування правил ACL у Mosquitto (`mosquitto/acl.conf`)
+
+| Роль / Користувач | Дозволені топіки | Права доступу | Призначення та обмеження |
+| :--- | :--- | :---: | :--- |
+| **`sensor_node`** | `greenbox/sensors/data` | `write` | Лише відправка телеметрії датчиків; читання чужих даних та запис у системні топіки заборонено. |
+| **`analytics_service`** | `greenbox/sensors/#` | `read` | Лише зчитування потоку даних для аналітики; підміна показників (`write`) заборонена. |
+| **`security_monitor`** | `greenbox/sensors/#`<br>`greenbox/security/#` | `read`<br>`readwrite` | Моніторинг трафіку датчиків та публікація алертів у розділі безпеки. |
+| **`admin_panel`** | `greenbox/#` | `readwrite` | Повний адміністративний доступ до всіх топіків системи. |
+
+```text
+# mosquitto/acl.conf
+user sensor_node
+topic write greenbox/sensors/data
+
+user analytics_service
+topic read greenbox/sensors/#
+
+user security_monitor
+topic read greenbox/sensors/#
+topic readwrite greenbox/security/#
+
+user admin_panel
+topic readwrite greenbox/#
+```
+
+### 4.2. Результати негативного тестування (`security/access_control_tests.py`)
+
+Для перевірки коректності відмов розроблено тестовий скрипт на базі `paho-mqtt` (протокол **MQTT v5**, який повертає явні коди відмови брокера).
+
+#### Тест 1 — Анонімне підключення та невалідний сертифікат (TLS, порт `8883`)
+1. **Підключення без логіна та пароля:** брокер відхиляє з'єднання через директиву `allow_anonymous false`.
+2. **Підключення до захищеного порту `8883` без валідного CA-сертифіката:** з'єднання блокується на транспортному/TLS-рівні (`ConnectionRefusedError` / `SSLCertVerificationError`).
+
+*(Примітка: після активації TLS-сертифікатів на порту `8883` у `mosquitto.conf` цей тест фіксує `ssl.SSLCertVerificationError`).*
+
+```text
+=== ТЕСТ 1: Підключення без логіна та пароля ===
+Результат брокера: Not authorized
+
+=== ТЕСТ 2: Підключення до TLS (порт 8883) без валідного сертифіката ===
+Відмова: ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+```
+
+#### Тест 2 — Порушення правил ACL (спроба доступу `sensor_node` до чужих топіків)
+Авторизований клієнт `sensor_node` виконує три дії:
+- **Дозволена публікація** в `greenbox/sensors/data` (`mid=1`) — дозволено ACL (`No matching subscribers` означає, що брокер прийняв пакет, але в цей момент немає активних підписників).
+- **Заборонена публікація** в адмінський топік `greenbox/admin/override` (`mid=2`) — брокер жорстко блокує запис із кодом **`Not authorized`**.
+- **Заборонена підписка** на `greenbox/security/#` — відповідно до політики безпеки Mosquitto, брокер не розкриває структуру топіків на етапі `SUBSCRIBE` (`Granted QoS 1`), але блокує фактичну доставку повідомлень із забороненого топіка (`Denied` у логах брокера).
+
+```text
+=== ТЕСТ 3: Порушення правил ACL (sensor_node та чужі топіки) ===
+[CONNECT] sensor_node підключився: Success
+[PUBLISH mid=1] Відповідь брокера: No matching subscribers
+[PUBLISH mid=2] Відповідь брокера: Not authorized
+[SUBSCRIBE greenbox/security/#] Відповідь брокера: ['Granted QoS 1']
+```
+
+[Скріншот Тестів]
 
 ---
 

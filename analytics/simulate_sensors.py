@@ -1,6 +1,8 @@
 import json
 import sys
 import paho.mqtt.client as mqtt
+from datetime import datetime, timezone
+from analytics.integrity import sign_sensor_payload
 
 MQTT_BROKER = "localhost"
 MQTT_PORT = 1883
@@ -36,6 +38,9 @@ SCENARIOS = {
 
 def send_scenario(scenario_name: str = "good"):
     payload = SCENARIOS.get(scenario_name, SCENARIOS["good"])
+    payload["source"] = "sensor_node"
+    payload["timestamp"] = datetime.now(timezone.utc).timestamp()
+    payload["hmac"] = sign_sensor_payload(payload)
 
     client = mqtt.Client()
     client.connect("127.0.0.1", MQTT_PORT, keepalive=60)

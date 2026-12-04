@@ -3,12 +3,13 @@ import time
 import random
 from datetime import datetime
 import paho.mqtt.client as mqtt
+from typing import Dict, List
 
 BROKER = "127.0.0.1"
 PORT = 1883
 TOPIC = "greenbox/sensors/data"
 
-def _publish_packets(packets: list[dict], delay: float = 0.0) -> list[str]:
+def _publish_packets(packets: List[Dict], delay: float = 0.0) -> List[str]:
     logs = []
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     try:

@@ -161,8 +161,9 @@ topic readwrite greenbox/#
 [PUBLISH mid=2] Відповідь брокера: Not authorized
 [SUBSCRIBE greenbox/security/#] Відповідь брокера: ['Granted QoS 1']
 ```
-
-[Скріншот Тестів]
+<p align="center">
+  <img width="650" alt="scr" src="https://github.com/user-attachments/assets/dd1e7bc3-850e-4abc-a35f-eeeefc4b426c" />
+</p>
 
 ---
 

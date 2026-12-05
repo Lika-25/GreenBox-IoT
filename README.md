@@ -153,7 +153,7 @@
 
 ### 👥 Розподіл завдань у команді Л4 та сторінки для перевірки:
 - **Анжеліка** (`lab_4_access_statistics`) — Статистика доступу — дашборд (`analytics/access_analytics.py`, `templates/analytics/access_dashboard.html`): 👉 `http://127.0.0.1:8000/analytics/access/`
-- **Ірина** (`analytics4`) — Прогнозування роботи теплиці на певний період (`analytics/forecasting.py`, прогноз значень на різні періоди та з різним кроком).
+- **Ірина** (`analytics4`) — Прогнозування роботи теплиці на певний період (`analytics/forecasting.py`, прогноз значень на різні періоди та з різним кроком): 👉 `http://127.0.0.1:8000/analytics/forecast/`.
 - **Роман** (`lab_4_security_ml`) — Класифікація атак (`security/attack_ml.py`, `RandomForestClassifier` на 4 класи: норма, `spoofing`, `dos-флуд`, `auth_fail`): 👉 `http://127.0.0.1:8000/security/ml/`
 - **Микола** (`lab4_sensors_ml`) — Статистика сумарних даних за відповідними датчиками та виявлення аномалій (`sensors/sensor_analytics.py`): 👉 `http://127.0.0.1:8000/sensors/ml/`
 

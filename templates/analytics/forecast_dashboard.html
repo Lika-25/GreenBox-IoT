@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Прогноз роботи фітобокса — GreenBox</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<header class="bg-white border-bottom shadow-sm py-2">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{% static 'img/logo.png' %}" alt="НУ «Запорізька політехніка»" height="46" class="rounded">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="fw-bold text-dark">НУ «Запорізька політехніка»</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Група КНТ-216м</span>
+                </div>
+                <small class="text-muted">Кафедра програмних засобів • Проєкт «Розумна тепличка (GreenBox IoT)»</small>
+            </div>
+        </div>
+        <div class="text-md-end">
+            <small class="text-muted d-block">Команда розробників:</small>
+            <small class="fw-medium text-secondary">А. Сімак, М. Дубіль, І. Панченко, Р. Маряхін</small>
+        </div>
+    </div>
+</header>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Прогнозування роботи фітобокса</h2>
+        </div>
+        <a href="/analytics/" class="btn btn-outline-secondary">Назад до аналітики</a>
+    </div>
+
+    <form method="get" class="card card-body mb-4 shadow-sm">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="horizon" class="form-label">Горизонт прогнозування (годин)</label>
+                <select id="horizon" name="horizon" class="form-select">
+                    <option value="6" {% if selected_horizon == 6 %}selected{% endif %}>6 годин</option>
+                    <option value="12" {% if selected_horizon == 12 %}selected{% endif %}>12 годин</option>
+                    <option value="24" {% if selected_horizon == 24 %}selected{% endif %}>24 години</option>
+                    <option value="48" {% if selected_horizon == 48 %}selected{% endif %}>48 годин</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="step" class="form-label">Крок прогнозу (годин)</label>
+                <select id="step" name="step" class="form-select">
+                    <option value="1" {% if selected_step == 1 %}selected{% endif %}>Кожну 1 годину</option>
+                    <option value="2" {% if selected_step == 2 %}selected{% endif %}>Кожні 2 години</option>
+                    <option value="4" {% if selected_step == 4 %}selected{% endif %}>Кожні 4 години</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-success w-100">Побудувати прогноз</button> 
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Середня прогнозна темп.</div>
+                    <div class="fs-4 fw-bold">{{ summary.avg_temp_forecast }} °C</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Середня вологість повітря</div>
+                    <div class="fs-4 fw-bold">{{ summary.avg_humidity_forecast }} %</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Середня вологість ґрунту</div>
+                    <div class="fs-4 fw-bold">{{ summary.avg_soil_forecast }} %</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Середнє освітлення</div>
+                    <div class="fs-4 fw-bold">{{ summary.avg_light_forecast }} lx</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info d-flex justify-content-between align-items-center mb-4">
+        <span><strong>Оцінка станів за період:</strong></span>
+        <span>
+            <span class="badge bg-success">Норма: {{ summary.good_steps }}</span>
+            <span class="badge bg-warning text-dark">Увага: {{ summary.warning_steps }}</span>
+            <span class="badge bg-danger">Критично: {{ summary.danger_steps }}</span>
+        </span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold">Детальний прогноз по кроках</div>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Час</th>
+                    <th>Температура (°C)</th>
+                    <th>Вологість повітря (%)</th>
+                    <th>Вологість ґрунту (%)</th>
+                    <th>Освітлення (lx)</th>
+                    <th>Прогнозний статус</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.timestamp_str }}</td>
+                    <td>{{ row.average_temperature }} °C</td>
+                    <td>{{ row.average_humidity }} %</td>
+                    <td>{{ row.avg_soil_moisture }} %</td>
+                    <td>{{ row.avg_light_level }} lx</td>
+                    <td>
+                        {% if row.predicted_status == "danger" %}
+                            <span class="badge bg-danger">Критично</span>
+                        {% elif row.predicted_status == "warning" %}
+                            <span class="badge bg-warning text-dark">Увага</span>
+                        {% else %}
+                            <span class="badge bg-success">Здоровий</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-3">Немає даних для прогнозування.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

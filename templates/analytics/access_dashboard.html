@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика доступу — GreenBox</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<header class="bg-white border-bottom shadow-sm py-2">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{% static 'img/logo.png' %}" alt="НУ «Запорізька політехніка»" height="46" class="rounded">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="fw-bold text-dark">НУ «Запорізька політехніка»</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Група КНТ-216м</span>
+                </div>
+                <small class="text-muted">Кафедра програмних засобів • Проєкт «Розумна тепличка (GreenBox IoT)»</small>
+            </div>
+        </div>
+        <div class="text-md-end">
+            <small class="text-muted d-block">Команда розробників:</small>
+            <small class="fw-medium text-secondary">А. Сімак, М. Дубіль, І. Панченко, Р. Маряхін</small>
+        </div>
+    </div>
+</header>
+<body class="bg-light">
+    <div class="container my-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="text-success fw-bold mb-1">🔐 Статистика доступу — дашборд</h1>
+                <small class="text-muted">Аналіз даних (NumPy, Pandas) та класифікація аномалій доступу (Scikit-learn)</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-success btn-sm">Аналітика датчиків</a>
+                <a href="/" class="btn btn-outline-secondary btn-sm">На головну</a>
+            </div>
+        </div>
+
+        <!-- Верхні картки метрик -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Усього подій доступу</div>
+                    <div class="fs-3 fw-bold text-dark">{{ total_events }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Нормальний / Підозрілий</div>
+                    <div class="fs-4 fw-bold">
+                        <span class="text-success">{{ normal_count }}</span> /
+                        <span class="text-danger">{{ suspicious_count }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Сер. / Макс. запитів/хв</div>
+                    <div class="fs-4 fw-bold text-primary">{{ avg_req_per_min }} / {{ max_req_per_min }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3">
+                    <div class="text-muted small">Точність моделі (Scikit-learn)</div>
+                    <div class="fs-3 fw-bold text-success">{{ model_accuracy }}%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Статистика по ролях -->
+            <div class="col-md-5">
+                <div class="card shadow-sm border-0 p-3">
+                    <h5 class="mb-3">Статистика за ролями</h5>
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Роль</th>
+                                <th>Подій</th>
+                                <th>Сер. зап./хв</th>
+                                <th>Підозрілих</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in role_stats %}
+                            <tr>
+                                <td class="fw-semibold">{{ r.role }}</td>
+                                <td>{{ r.events_count }}</td>
+                                <td>{{ r.avg_requests }}</td>
+                                <td>
+                                    {% if r.suspicious_events > 0 %}
+                                        <span class="badge bg-danger">{{ r.suspicious_events }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">0</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Останні події та прогноз ML -->
+            <div class="col-md-7">
+                <div class="card shadow-sm border-0 p-3">
+                    <h5 class="mb-3">Журнал подій доступу та прогноз ML</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Час</th>
+                                    <th>Користувач</th>
+                                    <th>Роль</th>
+                                    <th>Зап./хв</th>
+                                    <th>Помилок</th>
+                                    <th>ML-прогноз</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ev in recent_events %}
+                                <tr>
+                                    <td><small>{{ ev.timestamp }}</small></td>
+                                    <td class="fw-semibold">{{ ev.user }}</td>
+                                    <td><span class="badge bg-secondary">{{ ev.role }}</span></td>
+                                    <td>{{ ev.requests_per_min }}</td>
+                                    <td>{{ ev.failed_attempts }}</td>
+                                    <td>
+                                        {% if ev.ml_prediction == 'Підозрілий' %}
+                                            <span class="badge bg-danger">Підозрілий</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Нормальний</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

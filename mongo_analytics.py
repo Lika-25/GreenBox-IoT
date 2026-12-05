@@ -1,8 +1,10 @@
+import os
 import pymongo
 
-client = pymongo.MongoClient('localhost', 27017)
-db = client['GreenBox_Analytics_DB'] 
-reports_collection = db['analytics_reports'] 
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+client = pymongo.MongoClient(MONGO_URI)
+db = client['GreenBox_Analytics_DB']
+reports_collection = db['analytics_reports']
 
 def print_all_reports():
     print("\n--- Список аналітичних звітів у БД ---")

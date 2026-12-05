@@ -1,7 +1,9 @@
+import os
 import pymongo
 
 # 1. Підключення до MongoDB
-client = pymongo.MongoClient('localhost', 27017)
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+client = pymongo.MongoClient(MONGO_URI)
 db = client['GreenBox_Users_DB'] # Наша база даних
 users_collection = db['users']    # Колекція користувачів
 

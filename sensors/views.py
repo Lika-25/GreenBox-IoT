@@ -1,17 +1,24 @@
 from django.shortcuts import render, redirect
+from pymongo.errors import PyMongoError
 from .models import Sensor
 from .forms import SensorForm
 from .sensor_analytics import get_sensor_ml_dashboard_data
 import pymongo
+import os
+
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
 
 def sensor_list(request):
-    client = pymongo.MongoClient('localhost', 27017)
-    db = client['GreenBox_Sensors_DB']
-    sensors_collection = db['sensors']
-    
-    sensors = list(sensors_collection.find())
-    
-    return render(request, 'sensors/sensor_list.html', {'sensors': sensors})
+    sensors = []
+    try:
+        client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=2000)
+        db = client["GreenBox_Sensors_DB"]
+        sensors_collection = db["sensors"]
+        sensors = list(sensors_collection.find())
+    except PyMongoError:
+        sensors = list(Sensor.objects.all().values())
+
+    return render(request, "sensors/sensor_list.html", {"sensors": sensors})
 
 def add_sensor(request):
     if request.method == 'POST':

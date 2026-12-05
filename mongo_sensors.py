@@ -1,8 +1,10 @@
+import os
 import pymongo
 
-client = pymongo.MongoClient('localhost', 27017)
-db = client['GreenBox_Sensors_DB'] 
-sensors_collection = db['sensors'] 
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+client = pymongo.MongoClient(MONGO_URI)
+db = client['GreenBox_Sensors_DB']
+sensors_collection = db['sensors']
 
 def print_all_sensors():
     print("\n--- Список датчиків у БД ---")

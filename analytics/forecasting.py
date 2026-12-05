@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import os
 import numpy as np
 import pandas as pd
 import pymongo
@@ -8,6 +9,7 @@ from sklearn.preprocessing import StandardScaler
 
 MONGO_HOST = "localhost"
 MONGO_PORT = 27017
+MONGO_URI = os.environ.get("MONGO_URI")
 MONGO_DB = "GreenBox_Analytics_DB"
 MONGO_COLLECTION = "analytics_reports"
 
@@ -35,7 +37,11 @@ def calculate_predicted_status(temperature: float, soil_moisture: float) -> str:
 
 
 def load_history_dataframe(limit: int = 200) -> pd.DataFrame:
-    client = pymongo.MongoClient(MONGO_HOST, MONGO_PORT)
+    if MONGO_URI and MONGO_URI.strip():
+        client = pymongo.MongoClient(MONGO_URI.strip())
+    else:
+        client = pymongo.MongoClient(MONGO_HOST, MONGO_PORT)
+
     collection = client[MONGO_DB][MONGO_COLLECTION]
 
     docs = list(

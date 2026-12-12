@@ -101,6 +101,18 @@
 ## 📊 Лабораторна робота 2: Зберігання IoT-даних у базах даних NoSQL (MongoDB)
 
 У ході виконання лабораторної роботи №2 до проєкту було додано нереляційну базу даних **MongoDB** (за допомогою драйвера `PyMongo`) для зберігання різних типів даних системи.
+### 🗄️ Структура баз даних та колекцій MongoDB
+Дані зберігаються локально на сервері MongoDB (`mongodb://127.0.0.1:27017/`) і обробляються через `pymongo` у модулях проєкту та скриптах наповнення:
+- **`GreenBox_Sensors_DB`** → колекція **`sensors`** (`mongo_sensors.py`, `sensors/views.py`)
+- **`GreenBox_Analytics_DB`** → колекція **`analytics_reports`** (`mongo_analytics.py`, `analytics/views.py`)
+- **`GreenBox_Users_DB`** → колекція **`cyber_threats`** (`mongo_security.py`, `security/views.py`) та користувачі (`mongo_users.py`)
+
+### 💻 Основні команди взаємодії з MongoDB
+У скриптах наповнення (`mongo_*.py`) та представленнях Django (`views.py`) виконуються базові операції роботи з документами:
+- **Створення / наповнення:** `insert_one(...)` / `insert_many(...)` (або `db.<collection>.insertMany(...)` у `mongosh`)
+- **Читання та фільтрація:** `find(...)` / `find_one(...)` / `count_documents(...)` (у `mongosh`: `db.<collection>.find()`)
+- **Оновлення:** `update_one(..., {"$set": ...})`
+- **Видалення:** `delete_one(...)` / `delete_many(...)`
 
 ### 👥 Розподіл завдань у команді Л2 та сторінки для перевірки:
 

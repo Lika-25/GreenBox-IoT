@@ -153,7 +153,8 @@
    sudo service mongod start
    sudo service mosquitto start
 (Або запустіть брокер у консолі: `mosquitto -v`)
-
+> **Примітка для Windows / PowerShell при запуску `mongod`:** якщо запускаєте сервер командою з `--dbpath` та `--logpath` (наприклад, `mongod --dbpath "C:\data\db" --logpath "C:\data\db\mongod.log"`), **попередньо створіть папку `C:\data\db`** (наприклад, `mkdir C:\data\db` або `New-Item -ItemType Directory -Force -Path C:\data\db`), інакше `mongod` завершиться з помилкою відкриття лог-файлу (`FileNotOpen`). Окремих файлів бази даних у репозиторії немає — MongoDB зберігає дані у каталозі `dbPath` та заповнюється скриптами `mongo_*.py` і роботою застосунку.
+> 
 2. Переконайтеся, що встановлені залежності `paho-mqtt` та `pymongo` (`pip install paho-mqtt pymongo` або через пакетний менеджер ОС).
 3. Запустіть слухач аналітики та моніторинг атак (в окремих терміналах з кореня проєкту):
    ```bash

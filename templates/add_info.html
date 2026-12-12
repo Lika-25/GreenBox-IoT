@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -29,6 +30,24 @@
     </style>
 </head>
 <body class="bg-light">
+    <header class="bg-white border-bottom shadow-sm py-2 mb-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{% static 'img/logo.png' %}" alt="НУ «Запорізька політехніка»" height="46" class="rounded">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="fw-bold text-dark">НУ «Запорізька політехніка»</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Група КНТ-216м</span>
+                    </div>
+                    <small class="text-muted">Кафедра програмних засобів • Проєкт «Розумна тепличка (GreenBox IoT)»</small>
+                </div>
+            </div>
+            <div class="text-md-end">
+                <small class="text-muted d-block">Команда розробників:</small>
+                <small class="fw-medium text-secondary">А. Сімак, М. Дубіль, І. Панченко, Р. Маряхін</small>
+            </div>
+        </div>
+    </header>
     <div class="container mt-5">
         <div class="row justify-content-center">
             <div class="col-md-6">
